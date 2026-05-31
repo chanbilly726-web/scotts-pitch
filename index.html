@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scott's Sports Team — 品牌聲量提案</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@300;400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #08090E;
+  --surface: #0F1318;
+  --surface2: #161C24;
+  --orange: #C96820;
+  --orange-dim: rgba(201,104,32,0.12);
+  --orange-border: rgba(201,104,32,0.28);
+  --blue: #4D8FA5;
+  --blue-dim: rgba(77,143,165,0.1);
+  --blue-border: rgba(77,143,165,0.25);
+  --yellow: #E8A040;
+  --white: #F5F6FA;
+  --gray: #7A7E96;
+  --light: #BEC4D6;
+  --border: rgba(255,255,255,0.07);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:'Noto Sans TC',sans-serif;}
+
+/* ── Progress bar ── */
+#progress{position:fixed;top:0;left:0;height:2px;background:var(--orange);z-index:200;transition:width .45s cubic-bezier(.16,1,.3,1);}
+
+/* ── Nav dots ── */
+#dots{position:fixed;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;z-index:200;}
+.dot{width:5px;height:5px;border-radius:3px;background:rgba(255,255,255,0.18);cursor:pointer;transition:all .35s ease;}
+.dot.on{background:var(--orange);height:22px;}
+
+/* ── Arrows ── */
+#arrows{position:fixed;bottom:36px;right:72px;display:flex;gap:12px;z-index:200;}
+.arr{width:44px;height:44px;border:1px solid var(--border);background:var(--surface);color:var(--white);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.arr:hover{background:var(--orange);border-color:var(--orange);}
+
+/* ── Counter ── */
+#counter{position:fixed;bottom:44px;left:72px;font-family:'DM Mono',monospace;font-size:11px;color:var(--gray);z-index:200;letter-spacing:.12em;}
+
+/* ── Hint ── */
+#hint{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);font-family:'DM Mono',monospace;font-size:10px;color:var(--gray);opacity:.4;letter-spacing:.15em;z-index:200;}
+
+/* ── Slides ── */
+.slides{position:relative;width:100%;height:100%;}
+.slide{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:52px 72px;
+  opacity:0;pointer-events:none;
+  transition:opacity .45s ease,transform .45s cubic-bezier(.16,1,.3,1);
+  transform:translateX(36px);
+}
+.slide.on{opacity:1;pointer-events:all;transform:translateX(0);}
+
+/* ── Typography ── */
+.label{font-family:'DM Mono',monospace;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:12px;}
+.disp{font-family:'Bebas Neue',sans-serif;line-height:.92;letter-spacing:.02em;}
+.disp.xl{font-size:clamp(60px,9vw,120px);}
+.disp.lg{font-size:clamp(38px,5.5vw,70px);}
+.disp.md{font-size:clamp(28px,3.5vw,48px);}
+.accent{color:var(--orange);}
+.dim{color:var(--gray);}
+.light{color:var(--light);}
+.mono{font-family:'DM Mono',monospace;}
+
+/* ── Divider ── */
+.div{width:48px;height:2px;background:var(--orange);margin:18px 0;}
+
+/* ── Card ── */
+.card{background:var(--surface);border:1px solid var(--border);padding:22px;position:relative;overflow:hidden;}
+.card.hi{border-top:2px solid var(--orange);}
+.card.soft{border-top:2px solid rgba(255,90,31,.35);}
+
+/* ── Tag ── */
+.tag{display:inline-block;background:var(--orange-dim);border:1px solid var(--orange-border);color:var(--orange);font-size:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;padding:3px 10px;margin-bottom:10px;}
+.tag.yel{background:rgba(255,214,0,.1);border-color:rgba(255,214,0,.25);color:var(--yellow);}
+
+/* ── Stat ── */
+.stat{font-family:'Bebas Neue',sans-serif;font-size:58px;color:var(--orange);line-height:1;}
+
+/* ── Platform badge ── */
+.pb{display:inline-flex;align-items:center;gap:5px;background:var(--surface2);border:1px solid var(--border);padding:3px 9px;font-size:10.5px;font-family:'DM Mono',monospace;color:var(--gray);margin:3px;}
+
+/* ── Funnel step ── */
+.fstep{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:14px;padding:14px 18px;background:var(--surface);border:1px solid var(--border);transition:border-color .2s;}
+.fstep:hover{border-color:var(--orange-border);}
+.fnum{font-family:'Bebas Neue',monospace;font-size:26px;color:var(--orange);}
+.fbadge{font-family:'DM Mono',monospace;font-size:10px;padding:3px 8px;background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange-border);}
+.fconn{text-align:center;color:var(--orange);font-size:14px;margin:-2px 0;opacity:.7;}
+
+/* ── Pillar row ── */
+.prow{display:grid;grid-template-columns:22px 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:var(--surface);border:1px solid var(--border);}
+
+/* ── Roadmap card ── */
+.rcard{padding:22px;background:var(--surface);border:1px solid var(--border);}
+.rphase{font-family:'Bebas Neue',sans-serif;font-size:44px;line-height:1;}
+
+/* ── Stagger animations ── */
+@keyframes up{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.slide.on .a1{animation:up .5s ease .08s both;}
+.slide.on .a2{animation:up .5s ease .16s both;}
+.slide.on .a3{animation:up .5s ease .24s both;}
+.slide.on .a4{animation:up .5s ease .32s both;}
+.slide.on .a5{animation:up .5s ease .40s both;}
+.slide.on .a6{animation:up .5s ease .48s both;}
+
+/* ── Slide 1: Cover ── */
+#s1{padding:0;}
+.cv-bg{position:absolute;inset:0;background:linear-gradient(130deg,#0A1520 0%,var(--bg) 60%);}
+.cv-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(77,143,165,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(77,143,165,.05) 1px,transparent 1px);background-size:56px 56px;}
+.cv-slab{position:absolute;right:0;top:0;bottom:0;width:40%;background:var(--blue);clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);}
+.cv-body{position:relative;z-index:10;padding:72px 80px;max-width:62%;display:flex;flex-direction:column;justify-content:center;height:100%;}
+.cv-right{position:absolute;right:0;top:0;bottom:0;width:40%;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);padding-left:72px;}
+.cv-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--orange);margin-bottom:20px;}
+.cv-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(54px,8vw,106px);line-height:.9;margin-bottom:28px;}
+.cv-sub{font-size:16px;font-weight:300;color:var(--light);line-height:1.7;max-width:430px;}
+.cv-meta{position:absolute;bottom:52px;left:80px;font-family:'DM Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.1em;}
+
+/* Grid helpers */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;}
+
+/* Highlight bar */
+.hbar{padding:18px 22px;background:var(--orange-dim);border:1px solid var(--orange-border);border-left:3px solid var(--orange);}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div id="dots"></div>
+<div id="arrows">
+  <button class="arr" onclick="go(-1)">←</button>
+  <button class="arr" onclick="go(1)">→</button>
+</div>
+<div id="counter"></div>
+<div id="hint">← → 鍵盤 / 點擊箭頭切換</div>
+
+<div class="slides">
+
+<!-- ─── Slide 1: Cover ─── -->
+<div class="slide on" id="s1">
+  <div class="cv-bg"><div class="cv-grid"></div></div>
+  <div class="cv-slab"></div>
+  <div class="cv-body">
+    <div class="cv-eyebrow a1">內部品牌提案 · 2026</div>
+    <div class="cv-title a2">品牌聲量<br>擴大提案</div>
+    <div class="cv-sub a3">從受眾、流量、創意三個維度<br>重新定義 Scott's Sports Team<br>的內容策略與客群布局</div>
+    <div class="cv-meta a4">SCOTT'S SPORTS TEAM · CONTENT STRATEGY · MAY 2026</div>
+  </div>
+  <div class="cv-right a5">
+    <!-- Logo Image -->
+    <img src="data:image/jpeg;base64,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CLvfSTluU0kqW0sPymMSTZIoEp1UF0jeEwzHa4OmrZHRPF7PSJRQkf8AAmtkBg7uBYLAjhyIaMUQBk1MtTLUy1MtTeAoS/6FP//aAAwDAQMCEwMTAAAQ99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999pJV999999999999999999999999999x69z95x999riV99999999999999999999995HOC1V9ED99NV99C/V9999999999999999999xm/TlYiiaAVa9/0AtxF2V99999999999999999ps8fV88f10mDSvRRQhSd48V9999999999999999hP28me88oXmTkidCAMCcVvOd9999999999999995Dd88Mt88oZzpe88o7kHTskE9999999999999995m1888WB/8ALChzcfPOPWJjvxvfffffffffffffffZ3PPPPOFKKuPD+THb6cGSo1fffffffffffffffffQPPPPPPDwhskHALODe1KNVfffffffffffffffffccvPPPONccXcRjDp7SAf5yFfffffffffffffffffRrfPPIsMcZ36I25RfzHHPLUPffffffffffffffffRFPPPHQI3frIY+1msPPPPPKvffffffffffffffffUHPPPPGVPA81XKUR9HPPPPI/ffffffffffffffffR1PPOOlvBYJfPPNc/8Anzzzwn33333333333333331FXzvCrzzzzzzzXyrzzzzzwH333333333333333300HjrQD7HL3zzyHzPbzzzzuT333333333333333332CRjoDKEhR06apcybzzzwxX333333333333333331tZgkTHZeKnalTy1TTzz0x3333333333333333332kDRwzzzz0F4hfy473zhJX33333333333333333330qXzzzzwRQe/zyzt3y6n3333333333333333333331rbzzyijFv/AM88uWGF999999999999999999999999Kax8CnN88888mlE99999999999999999999999999NjBAv8A/POFfFzffffffffffffffffffffffffffffbTUYUAU8cxXffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/aAAgBAxMBPxD/AERKTk9sj/cQ3BuvoNC/pGTJuL9kBGTerF+IAPMB83I1czku+O/80vDC0oA+gqJOMUASAYBMiJmAckRTlBTPRWoRmhCI5S6rQn4x5DoqogAiw1z28GRku5XXI/kIwELaBXktKBHiUeIVqEKYo42XDweIFpQU5xW4gCMQJAxNACZYkETBvf8AjsJ3IAMIcByq4poqp4QIgGBDpiqKpgCOnAYnNNC6AoRaqBk+NgRz/ikyFL0A3GmfNsVeUIhmYfKgxiLCEJgVOKi4D4M6BEIUz/CW6RQBoclQVhENwZ+AcqFdwxIMQnoKYou4H8LJjFTE4+iYcMHIcfIAA5gAoB5h+v44+ZRZ84KKmpKLmbieAfyNJxczIBR3rqkZggg5PJijExBBFDBMyiQVuDEVd1gSOn8YHhMCwDkcQfdjUoqyyBmeRVFNg2ZSkcVROqAXVAOQcAjBv3hLhflBwU8Is/iFxXjldGro0m6vwgGRARJYCKDjdAmwAhkAAkpgQmRmPm4gDDaTB6/KKaZzFk/nFsX+LoXMWkwJ2IIQBAOD7yxjHZAw3J3FPJaLFwu4ERwCpvlaqg6jqjjIDu5T2jJj/QBti8pTAAJJMBaggBjHPaQ4GRnQEqLuxXsravN5QlgDqTnxESg1nsvRswZbMhhOHRPZnNYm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" width="210" height="210" style="border-radius:50%;object-fit:cover;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.4));" alt="Scott's Sports Team Logo">
+
+    <!-- Brand name below logo -->
+    <div style="margin-top:14px;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.08em;color:rgba(255,255,255,.92);text-align:center;line-height:1.3;">SCOTT'S<br>SPORTS TEAM</div>
+    <div style="margin-top:10px;font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);text-align:center;letter-spacing:.15em;">40,000+ 人次</div>
+  </div>
+</div>
+
+<!-- ─── Slide 2: Brand Overview ─── -->
+<div class="slide" id="s2">
+  <div class="a1"><div class="label">01 · 品牌現況</div><div class="disp lg">我們是誰</div></div>
+  <div class="div a2"></div>
+  <div class="g2" style="gap:32px;">
+    <div class="a3">
+      <p style="font-size:15.5px;font-weight:400;line-height:1.75;color:var(--white);margin-bottom:18px;">
+        台灣兒童運動教育品牌，<br>服務 <span class="accent" style="font-weight:700;">7–15 歲</span>學童與其家長。
+      </p>
+      <p style="font-size:14px;color:var(--light);line-height:1.75;margin-bottom:20px;">
+        核心主張：<span class="accent">不只教球技，更培養自信、<br>團隊意識與領導力。</span>
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <span class="tag">籃球</span><span class="tag">足球</span><span class="tag">羽球</span>
+        <span class="tag">夏令營</span><span class="tag">常年班</span><span class="tag">個人家教</span>
+      </div>
+    </div>
+    <div class="a4">
+      <div class="g2" style="margin-bottom:14px;">
+        <div class="card hi">
+          <div class="stat">4萬+</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:4px;">累計服務人次</div>
+        </div>
+        <div class="card hi">
+          <div class="stat">5</div>
+          <div style="font-size:12px;color:var(--gray);margin-top:4px;">服務縣市</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <div style="font-size:11px;color:var(--gray);margin-bottom:10px;font-family:'DM Mono',monospace;letter-spacing:.1em;">媒體矩陣</div>
+        <div>
+          <span class="pb">🌐 官網</span><span class="pb">📸 Instagram</span>
+          <span class="pb">🧵 Threads</span><span class="pb">▶️ YouTube</span><span class="pb">👥 Facebook</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hbar a5" style="margin-top:22px;">
+    <div style="font-size:11.5px;color:var(--gray);margin-bottom:4px;">核心挑戰</div>
+    <div style="font-size:14.5px;font-weight:500;">官網流量高度依賴付費廣告（SEM），自然流量薄弱、各平台社群黏著度仍有很大提升空間</div>
+  </div>
+</div>
+
+<!-- ─── Slide 3: Audience ─── -->
+<div class="slide" id="s3">
+  <div class="a1"><div class="label">02 · 受眾層面</div><div class="disp lg">擴大受眾輪廓</div></div>
+  <div class="div a2"></div>
+  <div class="g4 a3" style="margin-bottom:16px;">
+    <div class="card hi">
+      <div style="font-size:28px;margin-bottom:10px;">👨‍👩‍👧</div>
+      <div class="tag">主要決策者</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">25–45歲家長</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.6;">購買決策者，重視安全、師資與孩子成長</div>
+      <div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);">Facebook · LINE</div>
+    </div>
+    <div class="card hi">
+      <div style="font-size:28px;margin-bottom:10px;">🏀</div>
+      <div class="tag">最終使用者</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">7–15歲學童</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.6;">喜歡刺激挑戰，被炫技內容吸引</div>
+      <div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--orange);">YouTube · IG Reels</div>
+    </div>
+    <div class="card" style="border-top:2px solid rgba(255,214,0,.5);">
+      <div style="font-size:28px;margin-bottom:10px;">🏫</div>
+      <div class="tag yel">待開發</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">學校體育老師</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.6;">B2B 口碑節點，一校觸及數百家庭</div>
+      <div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--yellow);">尚未觸及 →</div>
+    </div>
+    <div class="card" style="border-top:2px solid rgba(255,214,0,.5);">
+      <div style="font-size:28px;margin-bottom:10px;">🎓</div>
+      <div class="tag yel">待開發</div>
+      <div style="font-size:15px;font-weight:700;margin-bottom:6px;">18–25歲大學生</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.6;">潛在教練資源，品牌多點觸及節點</div>
+      <div style="margin-top:14px;font-family:'DM Mono',monospace;font-size:10px;color:var(--yellow);">Threads · IG →</div>
+    </div>
+  </div>
+  <div class="g2 a4" style="gap:14px;">
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start;">
+      <div style="font-size:22px;flex-shrink:0;margin-top:2px;">💬</div>
+      <div>
+        <div style="font-weight:700;margin-bottom:5px;">家長社群圈策略</div>
+        <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">建立「Scott 家長校友群」（LINE / FB），讓結束營隊的家長持續留存，形成口碑復購生態</div>
+      </div>
+    </div>
+    <div class="card" style="display:flex;gap:16px;align-items:flex-start;">
+      <div style="font-size:22px;flex-shrink:0;margin-top:2px;">🏢</div>
+      <div>
+        <div style="font-weight:700;margin-bottom:5px;">B2B 學校端開發</div>
+        <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">與校方合作導入課後運動課程，作為 B2C 招募的上游漏斗，精準觸及家長社群</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Slide 4: Traffic ─── -->
+<div class="slide" id="s4">
+  <div class="a1"><div class="label">03 · 流量層面</div><div class="disp lg">建立有機流量護城河</div></div>
+  <div class="div a2"></div>
+  <div class="g2" style="gap:40px;margin-top:4px;">
+    <div class="a3">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:14px;font-family:'DM Mono',monospace;letter-spacing:.1em;">轉換漏斗設計</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="fstep"><div class="fnum">01</div><div><div style="font-size:14px;font-weight:700;">曝光層</div><div style="font-size:11.5px;color:var(--gray);">IG Reels · YouTube Shorts · KOL 合作</div></div><div class="fbadge">觸及</div></div>
+        <div class="fconn">↓</div>
+        <div class="fstep"><div class="fnum">02</div><div><div style="font-size:14px;font-weight:700;">興趣確認</div><div style="font-size:11.5px;color:var(--gray);">主帳號 Profile · Bio 連結</div></div><div class="fbadge">追蹤</div></div>
+        <div class="fconn">↓</div>
+        <div class="fstep"><div class="fnum">03</div><div><div style="font-size:14px;font-weight:700;">活動詳情</div><div style="font-size:11.5px;color:var(--gray);">官網 Landing Page · 部落格 SEO</div></div><div class="fbadge">考慮</div></div>
+        <div class="fconn">↓</div>
+        <div class="fstep" style="border-color:var(--orange-border);"><div class="fnum">04</div><div><div style="font-size:14px;font-weight:700;">報名轉換</div><div style="font-size:11.5px;color:var(--gray);">LINE 客服 · 線上報名表單</div></div><div class="fbadge">轉換</div></div>
+      </div>
+    </div>
+    <div class="a4">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:14px;font-family:'DM Mono',monospace;letter-spacing:.1em;">三大流量策略</div>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-family:'Bebas Neue';font-size:34px;color:var(--orange);line-height:1;flex-shrink:0;">A</div>
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">內容 SEO 護城河</div>
+            <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">以家長高搜尋量關鍵字建立部落格，如「台北籃球夏令營推薦」「幾歲學籃球」，建立有機流量資產</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-family:'Bebas Neue';font-size:34px;color:var(--orange);line-height:1;flex-shrink:0;">B</div>
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">YouTube 第二搜尋引擎</div>
+            <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">長影片 SEO 吸引搜尋流量，裁切 Shorts 版本反哺 IG / Threads，帶動追蹤與訂閱</div>
+          </div>
+        </div>
+        <div class="card" style="display:flex;gap:14px;align-items:flex-start;">
+          <div style="font-family:'Bebas Neue';font-size:34px;color:var(--orange);line-height:1;flex-shrink:0;">C</div>
+          <div>
+            <div style="font-weight:700;margin-bottom:4px;">親子 KOL 合作</div>
+            <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">與台灣親子 YouTuber / IG 帳號合作體驗業配，真實家長推薦遠比品牌自說自話更具說服力</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Slide 5: Creative ─── -->
+<div class="slide" id="s5">
+  <div class="a1"><div class="label">04 · 創意發想</div><div class="disp lg">內容支柱 & 創意活動</div></div>
+  <div class="div a2"></div>
+  <div class="g2" style="gap:28px;">
+    <div class="a3">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:12px;font-family:'DM Mono',monospace;letter-spacing:.1em;">5 大內容支柱</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="prow"><span style="font-size:18px;">📖</span><div><div style="font-size:13.5px;font-weight:700;">學員成長故事</div><div style="font-size:11px;color:var(--gray);">FB · IG · YouTube</div></div><span style="font-family:'DM Mono';font-size:9.5px;color:var(--orange);">高情感</span></div>
+        <div class="prow"><span style="font-size:18px;">🎯</span><div><div style="font-size:13.5px;font-weight:700;">教練專業展示</div><div style="font-size:11px;color:var(--gray);">IG Reels · Threads</div></div><span style="font-family:'DM Mono';font-size:9.5px;color:var(--orange);">高信任</span></div>
+        <div class="prow"><span style="font-size:18px;">💡</span><div><div style="font-size:13.5px;font-weight:700;">家長痛點解答</div><div style="font-size:11px;color:var(--gray);">Threads · FB</div></div><span style="font-family:'DM Mono';font-size:9.5px;color:var(--orange);">高分享</span></div>
+        <div class="prow"><span style="font-size:18px;">🔥</span><div><div style="font-size:13.5px;font-weight:700;">挑戰互動內容</div><div style="font-size:11px;color:var(--gray);">IG Stories · YouTube</div></div><span style="font-family:'DM Mono';font-size:9.5px;color:var(--orange);">高互動</span></div>
+        <div class="prow"><span style="font-size:18px;">🎬</span><div><div style="font-size:13.5px;font-weight:700;">幕後真實感</div><div style="font-size:11px;color:var(--gray);">Reels · YouTube Shorts</div></div><span style="font-family:'DM Mono';font-size:9.5px;color:var(--orange);">高親近感</span></div>
+      </div>
+    </div>
+    <div class="a4">
+      <div style="font-size:11px;color:var(--gray);margin-bottom:12px;font-family:'DM Mono',monospace;letter-spacing:.1em;">4 大創意活動</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">Before & After 紀錄片系列</div>
+          <div style="font-size:12px;color:var(--gray);line-height:1.65;">記錄怕生學童到自信上場的真實轉變，3-5 分鐘短片天然具備情感觸動力，家長轉發率高</div>
+        </div>
+        <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">教練人設化計畫</div>
+          <div style="font-size:12px;color:var(--gray);line-height:1.65;">讓旗下教練各自建立 IG / Threads 個人帳號，粉絲對「人」的黏著度遠高於品牌帳號</div>
+        </div>
+        <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">UGC 用戶生成內容活動</div>
+          <div style="font-size:12px;color:var(--gray);line-height:1.65;">鼓勵家長分享孩子「第一次進球」，標記品牌 + hashtag，獲折扣券或周邊商品獎勵</div>
+        </div>
+        <div style="padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);">
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:5px;">季節性話題借勢</div>
+          <div style="font-size:12px;color:var(--gray);line-height:1.65;">NBA / 世界盃賽季、開學季、寒暑假前 6 週提前啟動倒數與話題內容系列</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Slide 6: Video Content Formats ─── -->
+<div class="slide" id="s6">
+  <div class="a1"><div class="label">05 · 影片內容形式</div><div class="disp lg">四大影片製作系列</div></div>
+  <div class="div a2"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin-top:4px;" class="a3">
+
+    <!-- 01 Coach Voiceover -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--orange);padding:18px;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--orange);line-height:1;flex-shrink:0;opacity:.3;">01</div>
+        <div>
+          <div class="tag" style="margin-bottom:5px;">品牌故事</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.3;">教練口播系列</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:3px;font-style:italic;">"為什麼會創立 Scott's？"</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--orange);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">品牌創立故事：當初是什麼契機讓教練走上兒童體育教育這條路？</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--orange);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">核心理念剖析：「不只教球技，更教孩子怎麼面對挫折與成長」</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--orange);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">教練個人故事：從自身運動歷程出發，建立可被認同的品牌人格</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px 11px;background:var(--surface2);border-left:2px solid var(--orange);">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gray);letter-spacing:.1em;margin-bottom:3px;">格式建議</div>
+        <div style="font-size:11.5px;color:var(--white);">3–5 分鐘 YouTube 主影片</div>
+        <div style="font-size:11px;color:var(--orange);margin-top:2px;">→ 裁切 30 秒版推至 IG Reels</div>
+      </div>
+    </div>
+
+    <!-- 02 Basketball Demo -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--blue);padding:18px;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--blue);line-height:1;flex-shrink:0;opacity:.3;">02</div>
+        <div>
+          <div class="tag" style="margin-bottom:5px;background:var(--blue-dim);border-color:var(--blue-border);color:var(--blue);">技術教學</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.3;">實體籃球示範系列</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:3px;font-style:italic;">"三分球怎樣投最準確？"</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--blue);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">一個技術點一支影片：持球姿勢、腳步定位、投籃弧度逐一拆解</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--blue);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">教練示範 + 學員同步練習，呈現「教學 → 執行」即時對比效果</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--blue);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">兒童版 vs 親子版雙線切入，觸達不同受眾的搜尋習慣</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px 11px;background:var(--surface2);border-left:2px solid var(--blue);">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gray);letter-spacing:.1em;margin-bottom:3px;">格式建議</div>
+        <div style="font-size:11.5px;color:var(--white);">60–90 秒 IG Reels / YouTube Shorts</div>
+        <div style="font-size:11px;color:var(--blue);margin-top:2px;">→ 關鍵字標題鎖定搜尋流量</div>
+      </div>
+    </div>
+
+    <!-- 03 Parent/Child Interaction -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--yellow);padding:18px;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--yellow);line-height:1;flex-shrink:0;opacity:.3;">03</div>
+        <div>
+          <div class="tag yel" style="margin-bottom:5px;">情感共鳴</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.3;">家長 × 學員互動系列</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:3px;font-style:italic;">"第一次看孩子投進三分球"</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--yellow);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">家長側拍反應：第一次看到孩子獨立完成動作的真實神情</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--yellow);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">學員課後採訪：「今天學到什麼？最喜歡哪個動作？」輕鬆問答</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:var(--yellow);font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">訓練進步紀錄：前後對比片段，讓成就感可視化、可分享</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px 11px;background:var(--surface2);border-left:2px solid var(--yellow);">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gray);letter-spacing:.1em;margin-bottom:3px;">格式建議</div>
+        <div style="font-size:11.5px;color:var(--white);">1–3 分鐘 Facebook / YouTube</div>
+        <div style="font-size:11px;color:var(--yellow);margin-top:2px;">→ 最高情感共鳴，家長主動分享</div>
+      </div>
+    </div>
+
+    <!-- 04 Star Reaction & Imitation -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid #5BB98B;padding:18px;display:flex;flex-direction:column;">
+      <div style="display:flex;align-items:flex-start;gap:8px;margin-bottom:10px;">
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:40px;color:#5BB98B;line-height:1;flex-shrink:0;opacity:.3;">04</div>
+        <div>
+          <div class="tag" style="margin-bottom:5px;background:rgba(91,185,139,0.1);border-color:rgba(91,185,139,0.3);color:#5BB98B;">趨勢娛樂</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.3;">球星 Reaction × 模仿挑戰</div>
+          <div style="font-size:11px;color:var(--gray);margin-top:3px;font-style:italic;">"Curry 這球真的可以模仿？！"</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:#5BB98B;font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">播放球星經典片段（Curry 三分、LeBron 灌籃），教練 + 學員即時 Reaction</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:#5BB98B;font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">看完即上場，逐步拆解走位與動作，記錄「還原度」挑戰過程</span>
+        </div>
+        <div style="display:flex;gap:7px;align-items:flex-start;">
+          <span style="color:#5BB98B;font-size:9px;flex-shrink:0;margin-top:4px;">▶</span>
+          <span style="font-size:12px;color:var(--light);line-height:1.55;">親子版加碼：家長也下場嘗試，笑點與驚喜並存，最易引發分享</span>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:9px 11px;background:var(--surface2);border-left:2px solid #5BB98B;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gray);letter-spacing:.1em;margin-bottom:3px;">格式建議</div>
+        <div style="font-size:11.5px;color:var(--white);">60–90 秒 IG Reels / TikTok</div>
+        <div style="font-size:11px;color:#5BB98B;margin-top:2px;">→ 高分享潛力，容易登上探索頁</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom strip: publication rhythm -->
+  <div class="a4" style="margin-top:12px;padding:10px 20px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:0;">
+    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--gray);letter-spacing:.14em;white-space:nowrap;padding-right:16px;border-right:1px solid var(--border);">發布節奏建議</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;flex:1;padding-left:16px;gap:0;">
+      <div style="font-size:11px;color:var(--light);">每月 <span style="color:var(--orange);font-weight:700;">2 支</span> 教練口播</div>
+      <div style="font-size:11px;color:var(--light);border-left:1px solid var(--border);padding-left:12px;">每週 <span style="color:var(--blue);font-weight:700;">1 支</span> 技術示範</div>
+      <div style="font-size:11px;color:var(--light);border-left:1px solid var(--border);padding-left:12px;">每月 <span style="color:var(--yellow);font-weight:700;">4 支</span> 互動紀錄</div>
+      <div style="font-size:11px;color:var(--light);border-left:1px solid var(--border);padding-left:12px;">每月 <span style="color:#5BB98B;font-weight:700;">2 支</span> Reaction 挑戰</div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─── Slide 7: Threads & Facebook Strategy ─── -->
+<div class="slide" id="s7">
+  <div class="a1"><div class="label">06 · 社群平台攻略</div><div class="disp lg">Threads & Facebook 策略</div></div>
+  <div class="div a2"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;" class="a3">
+
+    <!-- Threads -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--white);padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--gray);background:rgba(255,255,255,0.06);padding:3px 10px;">THREADS</div>
+        <div style="font-size:11px;color:var(--light);">建立教練個人品牌聲音</div>
+      </div>
+      <div style="font-size:13px;color:var(--light);line-height:1.6;border-left:2px solid rgba(255,255,255,0.15);padding-left:14px;font-style:italic;">"用文字讓粉絲感受到教練的個性，不是推銷，是對話。"</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:18px;height:18px;background:rgba(255,255,255,0.08);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;margin-top:1px;">01</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;">教練語錄 & 思考片段</div>
+            <div style="font-size:11.5px;color:var(--gray);line-height:1.5;">訓練哲學、帶隊感悟、籃球觀點 — 短句輕鬆，引發討論</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:18px;height:18px;background:rgba(255,255,255,0.08);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;margin-top:1px;">02</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;">訓練現場隨手記</div>
+            <div style="font-size:11.5px;color:var(--gray);line-height:1.5;">今天學員表現、有趣時刻、教學心得 — 真實感勝過精修</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:18px;height:18px;background:rgba(255,255,255,0.08);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;margin-top:1px;">03</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;">回覆 & 互動優先</div>
+            <div style="font-size:11.5px;color:var(--gray);line-height:1.5;">主動回應粉絲留言、發起問答 — 讓 Threads 成為雙向對話空間</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;gap:8px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray);">發布頻率</div>
+        <div style="width:1px;height:16px;background:var(--border);"></div>
+        <div style="font-size:12px;color:var(--white);">每週 <span style="color:var(--white);font-weight:700;">3–5 則</span> 隨筆貼文</div>
+      </div>
+    </div>
+
+    <!-- Facebook -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-top:3px solid var(--blue);padding:22px 24px;display:flex;flex-direction:column;gap:14px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.15em;color:var(--blue);background:var(--blue-dim);padding:3px 10px;border:1px solid var(--blue-border);">FACEBOOK</div>
+        <div style="font-size:11px;color:var(--light);">家長社群 & 課程轉換核心</div>
+      </div>
+      <div style="font-size:13px;color:var(--light);line-height:1.6;border-left:2px solid var(--blue);padding-left:14px;font-style:italic;">"Facebook 是家長最信任的資訊平台，也是報班決策的最後一哩路。"</div>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:18px;height:18px;background:var(--blue-dim);border:1px solid var(--blue-border);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--blue);margin-top:1px;">01</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;">學員進步紀錄 & 里程碑</div>
+            <div style="font-size:11.5px;color:var(--gray);line-height:1.5;">第一次投進三分球、升級訓練班 — 觸動家長分享衝動</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;">
+          <div style="width:18px;height:18px;background:var(--blue-dim);border:1px solid var(--blue-border);border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--blue);margin-top:1px;">02</div>
+          <div>
+            <div style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:2px;">封閉式家長社群群組</div>
+            <div style="font-size:11.5px;color:var(--gray);line-height:1.5;">課程資訊優先通知、家長 Q&A、活動報名 — 提升黏著度</div>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:auto;padding:10px 14px;background:var(--blue-dim);border:1px solid var(--blue-border);display:flex;align-items:center;gap:8px;">
+        <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--blue);">發布頻率</div>
+        <div style="width:1px;height:16px;background:var(--blue-border);"></div>
+        <div style="font-size:12px;color:var(--white);">每週 <span style="color:var(--blue);font-weight:700;">2–3 則</span> 貼文</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: Platform positioning -->
+  <div class="a4" style="margin-top:12px;padding:12px 20px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;gap:20px;">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--gray);letter-spacing:.12em;white-space:nowrap;">平台定位</div>
+    <div style="width:1px;height:20px;background:var(--border);flex-shrink:0;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;">
+      <div style="font-size:12px;color:var(--light);padding-right:20px;border-right:1px solid var(--border);">Threads — <span style="color:var(--white);font-weight:600;">教練聲音 & 品牌個性</span>，吸引年輕受眾與籃球同好</div>
+      <div style="font-size:12px;color:var(--light);padding-left:20px;">Facebook — <span style="color:var(--blue);font-weight:600;">家長信任 & 課程轉換</span>，鞏固報名決策與口碑傳播</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Slide 7: Case Studies ─── -->
+<div class="slide" id="s8">
+  <div class="a1"><div class="label">07 · 成功案例參考</div><div class="disp lg">標竿品牌解析</div></div>
+  <div class="div a2"></div>
+
+  <!-- Brand Hero Card -->
+  <div class="a3" style="background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--orange);padding:16px 22px;display:flex;align-items:center;gap:24px;margin-top:4px;">
+    <div style="flex-shrink:0;">
+      <div style="width:52px;height:52px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--orange-border);">
+        <div style="font-family:'Bebas Neue';font-size:14px;color:var(--orange);letter-spacing:.05em;">TOP</div>
+      </div>
+    </div>
+    <div style="flex:1;">
+      <div style="font-size:16px;font-weight:700;color:var(--white);margin-bottom:2px;">TOP 巔峰籃球訓練營 <span style="font-size:12px;font-weight:400;color:var(--gray);font-family:'DM Mono';">@topbasketballcamp</span></div>
+      <div style="font-size:12px;color:var(--light);">台灣親子籃球訓練標竿 · "Play Hard Play Smart"</div>
+    </div>
+    <div style="display:flex;gap:28px;flex-shrink:0;">
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue';font-size:26px;color:var(--orange);letter-spacing:.04em;line-height:1;">760</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono';">貼文數</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue';font-size:26px;color:var(--white);letter-spacing:.04em;line-height:1;">3,608</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono';">粉絲數</div>
+      </div>
+      <div style="text-align:center;">
+        <div style="font-family:'Bebas Neue';font-size:26px;color:var(--white);letter-spacing:.04em;line-height:1;">5</div>
+        <div style="font-size:10px;color:var(--gray);font-family:'DM Mono';">品牌支柱</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tactic Grid -->
+  <div class="g2 a4" style="gap:12px;margin-top:10px;">
+
+    <!-- Tactic 1 -->
+    <div class="card" style="border-top:2px solid var(--orange);padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-family:'DM Mono';font-size:9px;letter-spacing:.12em;padding:2px 8px;background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange-border);">TACTIC 01</span>
+        <span style="font-size:13px;font-weight:700;color:var(--white);">賽事行銷製造曝光高峰</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:12px;">
+        定期舉辦 <strong style="color:var(--light);">5v5 巔峰盃、3X3 巔峰盃</strong>邀請賽，賽事現場生產大量可剪輯的高光影片，選手家長自發分享，形成週期性的自然聲量爆發點。
+      </div>
+      <div style="padding:10px 12px;background:var(--surface2);border-left:2px solid var(--orange);">
+        <div style="font-size:10px;color:var(--gray);margin-bottom:3px;font-family:'DM Mono';">Scott's 可以怎樣做</div>
+        <div style="font-size:12px;color:var(--white);">舉辦「Scott's 小子盃」親子邀請賽，讓每場賽事成為內容素材庫</div>
+      </div>
+    </div>
+
+    <!-- Tactic 2 -->
+    <div class="card" style="border-top:2px solid var(--orange);padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-family:'DM Mono';font-size:9px;letter-spacing:.12em;padding:2px 8px;background:var(--orange-dim);color:var(--orange);border:1px solid var(--orange-border);">TACTIC 02</span>
+        <span style="font-size:13px;font-weight:700;color:var(--white);">課程品牌化·易記易傳播</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:12px;">
+        每個課程都有獨立命名——<strong style="color:var(--light);">週末常態班、線上籃球營</strong>，並以 IG 限時動態 Highlight 分類陳列，讓不同需求的家長一眼找到對應方案，降低資訊搜尋成本。
+      </div>
+      <div style="padding:10px 12px;background:var(--surface2);border-left:2px solid var(--orange);">
+        <div style="font-size:10px;color:var(--gray);margin-bottom:3px;font-family:'DM Mono';">Scott's 可以怎樣做</div>
+        <div style="font-size:12px;color:var(--white);">將課程命名品牌化（週末突破班、親子初學班），以 Highlight 作課程目錄</div>
+      </div>
+    </div>
+
+    <!-- Tactic 3 -->
+    <div class="card" style="border-top:2px solid rgba(255,255,255,.2);padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-family:'DM Mono';font-size:9px;letter-spacing:.12em;padding:2px 8px;background:rgba(255,255,255,0.05);color:var(--light);border:1px solid rgba(255,255,255,.12);">TACTIC 03</span>
+        <span style="font-size:13px;font-weight:700;color:var(--white);">IG 吸粉 → Line 轉換</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:12px;">
+        Bio 直接標明 <strong style="color:var(--light);">「課程詢問請加入 Line 官方帳號 @topbasketball」</strong>，將 IG 定位為品牌曝光漏斗頂端，Line 則承接所有課程報名與家長溝通，兩端分工明確。
+      </div>
+      <div style="padding:10px 12px;background:var(--surface2);border-left:2px solid rgba(255,255,255,.3);">
+        <div style="font-size:10px;color:var(--gray);margin-bottom:3px;font-family:'DM Mono';">Scott's 可以怎樣做</div>
+        <div style="font-size:12px;color:var(--white);">IG Bio 加入 Line 連結，讓每個看到 Reels 的家長有明確下一步行動</div>
+      </div>
+    </div>
+
+    <!-- Tactic 4 -->
+    <div class="card" style="border-top:2px solid rgba(255,255,255,.2);padding:16px 20px;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <span style="font-family:'DM Mono';font-size:9px;letter-spacing:.12em;padding:2px 8px;background:rgba(255,255,255,0.05);color:var(--light);border:1px solid rgba(255,255,255,.12);">TACTIC 04</span>
+        <span style="font-size:13px;font-weight:700;color:var(--white);">高頻發文建立品牌信任感</span>
+      </div>
+      <div style="font-size:12px;color:var(--gray);line-height:1.65;margin-bottom:12px;">
+        累計 <strong style="color:var(--light);">760 則貼文</strong>，代表多年如一日的穩定產出。家長搜尋品牌時看到豐富的內容庫，感受到「這個品牌是認真在做的」，信任門檻大幅降低。
+      </div>
+      <div style="padding:10px 12px;background:var(--surface2);border-left:2px solid rgba(255,255,255,.3);">
+        <div style="font-size:10px;color:var(--gray);margin-bottom:3px;font-family:'DM Mono';">Scott's 可以怎樣做</div>
+        <div style="font-size:12px;color:var(--white);">建立內容日曆，每週固定發文，讓品牌「持續在線」是信任的基礎</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ─── Slide 8: Roadmap ─── -->
+<div class="slide" id="s9">
+  <div class="a1"><div class="label">08 · 執行路線圖</div><div class="disp lg">分階段執行計畫</div></div>
+  <div class="div a2"></div>
+  <div class="g2 a3" style="gap:14px;margin-top:4px;">
+    <div class="rcard" style="border-top:3px solid var(--orange);">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+        <div class="rphase accent">P1</div>
+        <div><div style="font-weight:700;font-size:14px;">立即執行</div><div style="font-family:'DM Mono';font-size:10px;color:var(--gray);">NOW</div></div>
+      </div>
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px;">建立跨平台統一 CTA 導流漏斗</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">統一各平台 Bio 連結、確保報名頁 UX 流暢，以最小投入提升現有流量轉換率</div>
+      <div style="margin-top:14px;font-family:'DM Mono';font-size:10px;color:var(--orange);">預期效果 → 轉換率提升</div>
+    </div>
+    <div class="rcard" style="border-top:3px solid rgba(255,90,31,.55);">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+        <div class="rphase" style="color:rgba(201,104,32,.75);">P2</div>
+        <div><div style="font-weight:700;font-size:14px;">短期 1–2 個月</div><div style="font-family:'DM Mono';font-size:10px;color:var(--gray);">JUNE – JULY</div></div>
+      </div>
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px;">學員成長故事 + UGC 活動</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">啟動 Before & After 紀錄片系列，搭配 UGC hashtag 活動擴大口碑聲量</div>
+      <div style="margin-top:14px;font-family:'DM Mono';font-size:10px;color:rgba(201,104,32,.75);">預期效果 → 社群互動 & 口碑擴散</div>
+    </div>
+    <div class="rcard" style="border-top:3px solid rgba(255,90,31,.35);">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+        <div class="rphase" style="color:rgba(201,104,32,.45);">P3</div>
+        <div><div style="font-weight:700;font-size:14px;">中期 3–6 個月</div><div style="font-family:'DM Mono';font-size:10px;color:var(--gray);">AUG – NOV</div></div>
+      </div>
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px;">SEO 部落格 + YouTube 長影片</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">持續產出關鍵字文章，建立有機流量資產，逐步降低 SEM 廣告費依賴</div>
+      <div style="margin-top:14px;font-family:'DM Mono';font-size:10px;color:rgba(201,104,32,.45);">預期效果 → 有機流量穩定增長</div>
+    </div>
+    <div class="rcard" style="border-top:3px solid rgba(255,90,31,.2);">
+      <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:14px;">
+        <div class="rphase" style="color:rgba(201,104,32,.28);">P4</div>
+        <div><div style="font-weight:700;font-size:14px;">長期 6 個月以上</div><div style="font-family:'DM Mono';font-size:10px;color:var(--gray);">DEC +</div></div>
+      </div>
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px;">教練人設化 + 學校 B2B 開發</div>
+      <div style="font-size:12.5px;color:var(--gray);line-height:1.65;">受眾多元化布局，建立品牌護城河，降低長期獲客成本</div>
+      <div style="margin-top:14px;font-family:'DM Mono';font-size:10px;color:rgba(201,104,32,.28);">預期效果 → 受眾擴大、獲客成本下降</div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── Slide 9: Summary ─── -->
+<div class="slide" id="s10">
+  <div class="cv-bg" style="background:linear-gradient(130deg,#0C1720,var(--bg));"><div class="cv-grid"></div></div>
+  <div style="position:relative;z-index:10;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;height:100%;padding:52px 72px;">
+    <div>
+      <!-- Mini logo on summary -->
+      <div class="a1" style="display:flex;align-items:center;gap:14px;margin-bottom:4px;">
+        <img src="data:image/jpeg;base64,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CLvfSTluU0kqW0sPymMSTZIoEp1UF0jeEwzHa4OmrZHRPF7PSJRQkf8AAmtkBg7uBYLAjhyIaMUQBk1MtTLUy1MtTeAoS/6FP//aAAwDAQMCEwMTAAAQ99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999pJV999999999999999999999999999x69z95x999riV99999999999999999999995HOC1V9ED99NV99C/V9999999999999999999xm/TlYiiaAVa9/0AtxF2V99999999999999999ps8fV88f10mDSvRRQhSd48V9999999999999999hP28me88oXmTkidCAMCcVvOd9999999999999995Dd88Mt88oZzpe88o7kHTskE9999999999999995m1888WB/8ALChzcfPOPWJjvxvfffffffffffffffZ3PPPPOFKKuPD+THb6cGSo1fffffffffffffffffQPPPPPPDwhskHALODe1KNVfffffffffffffffffccvPPPONccXcRjDp7SAf5yFfffffffffffffffffRrfPPIsMcZ36I25RfzHHPLUPffffffffffffffffRFPPPHQI3frIY+1msPPPPPKvffffffffffffffffUHPPPPGVPA81XKUR9HPPPPI/ffffffffffffffffR1PPOOlvBYJfPPNc/8Anzzzwn33333333333333331FXzvCrzzzzzzzXyrzzzzzwH333333333333333300HjrQD7HL3zzyHzPbzzzzuT333333333333333332CRjoDKEhR06apcybzzzwxX333333333333333331tZgkTHZeKnalTy1TTzz0x3333333333333333332kDRwzzzz0F4hfy473zhJX33333333333333333330qXzzzzwRQe/zyzt3y6n3333333333333333333331rbzzyijFv/AM88uWGF999999999999999999999999Kax8CnN88888mlE99999999999999999999999999NjBAv8A/POFfFzffffffffffffffffffffffffffffbTUYUAU8cxXffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff/aAAgBAxMBPxD/AERKTk9sj/cQ3BuvoNC/pGTJuL9kBGTerF+IAPMB83I1czku+O/80vDC0oA+gqJOMUASAYBMiJmAckRTlBTPRWoRmhCI5S6rQn4x5DoqogAiw1z28GRku5XXI/kIwELaBXktKBHiUeIVqEKYo42XDweIFpQU5xW4gCMQJAxNACZYkETBvf8AjsJ3IAMIcByq4poqp4QIgGBDpiqKpgCOnAYnNNC6AoRaqBk+NgRz/ikyFL0A3GmfNsVeUIhmYfKgxiLCEJgVOKi4D4M6BEIUz/CW6RQBoclQVhENwZ+AcqFdwxIMQnoKYou4H8LJjFTE4+iYcMHIcfIAA5gAoB5h+v44+ZRZ84KKmpKLmbieAfyNJxczIBR3rqkZggg5PJijExBBFDBMyiQVuDEVd1gSOn8YHhMCwDkcQfdjUoqyyBmeRVFNg2ZSkcVROqAXVAOQcAjBv3hLhflBwU8Is/iFxXjldGro0m6vwgGRARJYCKDjdAmwAhkAAkpgQmRmPm4gDDaTB6/KKaZzFk/nFsX+LoXMWkwJ2IIQBAOD7yxjHZAw3J3FPJaLFwu4ERwCpvlaqg6jqjjIDu5T2jJj/QBti8pTAAJJMBaggBjHPaQ4GRnQEqLuxXsravN5QlgDqTnxESg1nsvRswZbMhhOHRPZnNYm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" width="52" height="52" style="border-radius:50%;object-fit:cover;flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(0,0,0,0.4));" alt="Scott's">
+        <div class="label" style="margin-bottom:0;">核心總結</div>
+      </div>
+      <div class="disp xl a2" style="margin-bottom:28px;">用真實<br>故事建立<br><span class="accent">護城河</span></div>
+      <div style="font-size:15px;color:var(--light);line-height:2;font-weight:300;" class="a3">
+        <span style="color:var(--white);font-weight:600;">真實故事</span> 建立家長信任<br>
+        <span style="color:var(--white);font-weight:600;">系統內容</span> 降低廣告依賴<br>
+        <span style="color:var(--white);font-weight:600;">多層受眾</span> 擴大漏斗入口
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px;" class="a4">
+      <div style="display:flex;gap:16px;align-items:center;padding:20px;background:var(--orange-dim);border:1px solid var(--orange-border);">
+        <div style="font-family:'Bebas Neue';font-size:52px;color:var(--orange);min-width:56px;line-height:1;">4</div>
+        <div><div style="font-weight:700;font-size:15px;">個受眾族群</div><div style="font-size:12px;color:var(--gray);">家長 / 學童 / 教師 / 大學生</div></div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;padding:20px;background:var(--orange-dim);border:1px solid var(--orange-border);">
+        <div style="font-family:'Bebas Neue';font-size:52px;color:var(--orange);min-width:56px;line-height:1;">3</div>
+        <div><div style="font-weight:700;font-size:15px;">大流量策略</div><div style="font-size:12px;color:var(--gray);">SEO / YouTube / KOL 合作</div></div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;padding:20px;background:var(--orange-dim);border:1px solid var(--orange-border);">
+        <div style="font-family:'Bebas Neue';font-size:52px;color:var(--orange);min-width:56px;line-height:1;">4</div>
+        <div><div style="font-weight:700;font-size:15px;">大創意活動</div><div style="font-size:12px;color:var(--gray);">成長紀錄 / 教練人設 / UGC / 借勢</div></div>
+      </div>
+      <div style="display:flex;gap:16px;align-items:center;padding:20px;background:rgba(201,104,32,.18);border:1px solid rgba(201,104,32,.35);">
+        <div style="font-family:'Bebas Neue';font-size:52px;color:var(--orange);min-width:56px;line-height:1;">4</div>
+        <div><div style="font-weight:700;font-size:15px;">階段執行計畫</div><div style="font-size:12px;color:var(--gray);">立即 → 短期 → 中期 → 長期</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /slides -->
+
+<script>
+const TOTAL = 10;
+let cur = 1, busy = false;
+
+const prog = document.getElementById('progress');
+const ctr  = document.getElementById('counter');
+const dotEl = document.getElementById('dots');
+
+for (let i=1;i<=TOTAL;i++){
+  const d = document.createElement('div');
+  d.className='dot'+(i===1?' on':'');
+  d.onclick=()=>goTo(i);
+  dotEl.appendChild(d);
+}
+
+function ui(){
+  prog.style.width = ((cur-1)/(TOTAL-1)*100)+'%';
+  ctr.textContent = String(cur).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0');
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i+1===cur));
+}
+
+function goTo(n){
+  if(busy||n===cur||n<1||n>TOTAL)return;
+  busy=true;
+  const dir=n>cur?1:-1;
+  const prev=document.getElementById('s'+cur);
+  const next=document.getElementById('s'+n);
+  prev.style.cssText='opacity:0;transform:translateX('+(dir*-36)+'px);transition:opacity .45s ease,transform .45s cubic-bezier(.16,1,.3,1);';
+  next.style.cssText='opacity:0;transform:translateX('+(dir*36)+'px);pointer-events:all;';
+  next.classList.remove('on');
+  requestAnimationFrame(()=>{
+    next.style.cssText='opacity:1;transform:translateX(0);transition:opacity .45s ease,transform .45s cubic-bezier(.16,1,.3,1);pointer-events:all;';
+    next.classList.add('on');
+  });
+  cur=n; ui();
+  setTimeout(()=>{
+    prev.classList.remove('on');
+    prev.style.cssText='';
+    busy=false;
+  },480);
+}
+
+function go(d){goTo(cur+d);}
+
+document.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();go(1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();go(-1);}
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+document.addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-tx;
+  if(Math.abs(dx)>50)go(dx<0?1:-1);
+},{passive:true});
+
+ui();
+</script>
+</body>
+</html>
